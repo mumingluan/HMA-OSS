@@ -19,7 +19,7 @@ fun String.execute(currentWorkingDir: File = file("./")): String {
 }
 
 val localProperties = Properties()
-localProperties.load(file("local.properties").inputStream())
+file("local.properties").takeIf { it.isFile }?.inputStream()?.use { localProperties.load(it) }
 val ciBuild = providers.environmentVariable("CI").isPresent
 val officialBuild by extra(localProperties.getProperty("officialBuild", "false") == "true")
 
@@ -74,8 +74,9 @@ val gitCommitCountAfterOss = gitCommitCount - 432
 val minSdkVer by extra(29)
 val targetSdkVer by extra(37)
 
-val appVerCode by extra(gitCommitCount + 0x6f7373) // commit count + 0xOSS
-val appVerName by extra(gitVersionName)
+val appVerCode by extra(localProperties.getProperty("versionCodeOverride")?.toInt()
+    ?: (gitCommitCount + 0x6f7373)) // commit count + 0xOSS
+val appVerName by extra(localProperties.getProperty("versionNameOverride") ?: gitVersionName)
 
 /*
  * configVerCode, serviceVerCode and minBackupVerCode is used by other build.gradle.kts files

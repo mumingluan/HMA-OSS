@@ -1,44 +1,36 @@
-<div align="center">
-  <h2>HMA-OSS</h2>
+# HMA-OSS · vivo prestart
 
-  <img src="HideMyAss-OSS.svg" alt="HMA-OSS Logo" style="max-width:360px;width:60%;height:auto;">
+[frknkrc44/HMA-OSS](https://github.com/frknkrc44/HMA-OSS) 的 vivo 适配分支，基于 `oss-173`，上游提交 `1fe86ce2b4a6f21197e6e92d15e054d609b7d77c`。
 
-  <p>
-    <a href="https://github.com/frknkrc44/HMA-OSS" style="text-decoration:none">
-      <img src="https://img.shields.io/github/stars/frknkrc44/HMA-OSS?label=Stars&logo=github">
-    </a>
-    <a href="https://github.com/frknkrc44/HMA-OSS/actions" style="text-decoration:none">
-      <img src="https://img.shields.io/github/actions/workflow/status/frknkrc44/HMA-OSS/main.yml?branch=master&logo=github">
-    </a>
-    <a href="https://github.com/frknkrc44/HMA-OSS/releases/latest" style="text-decoration:none">
-      <img src="https://img.shields.io/github/v/release/frknkrc44/HMA-OSS?label=Release">
-    </a>
-    <a href="https://github.com/frknkrc44/HMA-OSS/releases/latest" style="text-decoration:none">
-      <img src="https://img.shields.io/github/downloads/frknkrc44/HMA-OSS/total">
-    </a>
-    <a href="https://t.me/aerathfuns" style="text-decoration:none">
-      <img src="https://img.shields.io/badge/Telegram-Channel-blue.svg?logo=telegram">
-    </a>
-    <a href="https://choosealicense.com/licenses/gpl-3.0/" style="text-decoration:none">
-      <img src="https://img.shields.io/github/license/frknkrc44/HMA-OSS?label=License">
-    </a>
-  </p>
-</div>
+## 改动
 
----
+vivo 的 `preStart_down` 路径可能传入 `isTopApp=false`，使原有应用数据隔离逻辑跳过这些受管进程。本分支只移除 `ZygoteHook.getForceMountArgs` 中找到 `long[]` 参数后的 isTopApp 限制，让既有隔离逻辑继续工作。
 
-- [English](README.md)
-- **中文（简体）**
-- [Türkçe](README_tr.md)
-- [日本語](README_ja.md)
-- [Indonesia](README_id.md)
-- [Português](README_pt.md)
-- [Français](README_fr.md)
+作用域、系统应用排除、targetSdk、GID 过滤与服务构造沿用上游。模块作者字段为 Axuan，上游版权、许可证与致谢保留。
 
-## 关于该模块
-虽然“检测安装的应用”是不正确的做法，但是并不是所有的与 root 相关联的插件类应用都提供了随机包名支持。这就意味着检测到安装了此类应用（如 Fake Location 、存储空间隔离）与检测到了 root 本身区别不大。（会使用检测手段的 app 可不会认为你是在“我就蹭蹭不进去”）  
-与此同时，部分“不安分”的应用会使用各种漏洞绕过系统权限来获取你的应用列表，从而对你建立用户画像。（如陈叔叔将安装了 V2Ray 的用户分为一类），或是类似于某某校园某某乐跑的软件会要求你卸载作弊软件。  
-该模块提供了一些检测方式用于测试您是否成功地隐藏了某些特定的包名，如 Magisk Manager；同时可作为 Zygisk 模块用于隐藏应用列表或特定应用，保护隐私。  
+## 安装
 
-## 更新日志
-[参考发布页面](https://github.com/frknkrc44/HMA-OSS/commits)  
+从本仓库 Releases 下载 ZIP，通过支持 Zygisk 的模块管理器安装；管理器 APK 可单独安装。启用与隐藏规则按上游 HMA 使用方法设置。已加载的进程需要重新启动才会使用新版代码，Zygisk 模块更新按框架要求加载。
+
+版本 `oss-173-vivo-prestart.1`，模块 ID `hma_oss_zygisk`，管理器包名 `org.frknkrc44.hma_oss`。发布 APK 使用本机 Android debug key，私钥不分发；与其他签名的管理器不能直接覆盖安装。
+
+## 构建
+
+```sh
+git clone --recurse-submodules https://github.com/mumingluan/HMA-OSS.git
+cd HMA-OSS
+```
+
+需要 JDK 21、Android SDK platform 37。复制 `local.properties.example` 为 `local.properties`，填写自己的 SDK 路径。使用自己的 Android debug keystore 或自行设置签名配置。Windows 可运行 `./build-local.ps1`；其他系统依次执行：
+
+```sh
+./gradlew :app:assembleRelease --no-daemon
+./gradlew :zygote:generateReleaseSignInfo --rerun-tasks --no-daemon
+./gradlew :zygote:assembleRelease --no-daemon
+```
+
+分开执行是为了先生成管理器 APK，再让模块嵌入正确的管理器与签名信息。
+
+## 许可与来源
+
+继承上游 **AGPL-3.0**，见 [LICENSE.md](LICENSE.md)。原致谢见 [CREDITS.md](CREDITS.md)，依赖和原始功能说明见 [上游项目](https://github.com/frknkrc44/HMA-OSS)。

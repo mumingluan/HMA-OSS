@@ -134,8 +134,8 @@ class ZygoteHook : IFrameworkHook {
             }
 
             if (clazz == LongArray::class.java) {
-                val isTopAppIndex = i - 1
-                return Pair(frame.args[isTopAppIndex] == true, gIDsVarIndex)
+                // vivo preStart_down also needs app-data isolation when isTopApp is false.
+                return Pair(true, gIDsVarIndex)
             }
         }
 

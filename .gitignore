@@ -86,5 +86,21 @@ translators.json
 .kotlin/
 xposed/
 
+# Local device configuration snapshots
+installation/config-preserved.json
+installation/preset-preserved.json
+tools/node_modules/
+
 # ide files
 .vscode/
+
+/dist/
+/installation/
+/tools/
+AGENTS.md
+*.jks
+*.keystore
+*.pem
+*.key
+.env*
+.tmp/
