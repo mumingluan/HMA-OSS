@@ -21,7 +21,7 @@ fun String.execute(currentWorkingDir: File = file("./")): String {
 }
 
 val localProperties = Properties()
-localProperties.load(file("local.properties").inputStream())
+file("local.properties").takeIf { it.isFile }?.inputStream()?.use { localProperties.load(it) }
 val ciBuild = providers.environmentVariable("CI").isPresent
 val officialBuild = localProperties.getProperty("officialBuild", "false") == "true"
 extra["officialBuild"] = officialBuild
@@ -69,7 +69,8 @@ val gitVersionName: String get() {
     }
 }
 
-val gitCommitCount = "git rev-list refs/remotes/origin/master --count".execute().toInt()
+val gitCommitCount = "git rev-list refs/remotes/origin/master --count".execute().toIntOrNull()
+    ?: "git rev-list HEAD --count".execute().toInt()
 
 // 432 is the count of commits before license changed
 val gitCommitCountAfterOss = gitCommitCount - 432
@@ -82,9 +83,10 @@ extra["targetSdkVer"] = targetSdkVer
 val minorSdkVer = 2
 extra["minorSdkVer"] = minorSdkVer
 
-val appVerCode = gitCommitCount + 0x6f7373 // commit count + 0xOSS
+val appVerCode = localProperties.getProperty("versionCodeOverride")?.toInt()
+    ?: (gitCommitCount + 0x6f7373) // commit count + 0xOSS
 extra["appVerCode"] = appVerCode
-val appVerName = gitVersionName
+val appVerName = localProperties.getProperty("versionNameOverride") ?: gitVersionName
 extra["appVerName"] = appVerName
 
 /*

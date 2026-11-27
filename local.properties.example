@@ -1,0 +1,4 @@
+# Use your own SDK path, or set ANDROID_HOME.
+# sdk.dir=/path/to/Android/Sdk
+versionNameOverride=oss-177-vivo-prestart.1
+versionCodeOverride=7304661

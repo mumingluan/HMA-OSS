@@ -142,8 +142,9 @@ class ZygoteHook : IFrameworkHook {
 
         var builder: ProcessParams.Builder? = null
 
+        // vivo preStart_down also needs app-data isolation when isTopApp is false.
         if (forceMountData && !systemApps.contains(caller) &&
-            processParams.targetSdkVersion < Build.VERSION_CODES.R && processParams.isTopApp) {
+            processParams.targetSdkVersion < Build.VERSION_CODES.R) {
             builder = makeProcessParamsBuilder()
             builder.setBindMountAppsData(true)
         }
@@ -191,8 +192,8 @@ class ZygoteHook : IFrameworkHook {
             }
 
             if (clazz == LongArray::class.java) {
-                val isTopAppIndex = i - 1
-                return Pair(args[isTopAppIndex] == true, gIDsVarIndex)
+                // vivo preStart_down also needs app-data isolation when isTopApp is false.
+                return Pair(true, gIDsVarIndex)
             }
         }
 
